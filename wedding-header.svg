@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="150" viewBox="0 0 800 150">
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#C9A84C;stop-opacity:0.3"/>
+      <stop offset="50%" style="stop-color:#C9A84C;stop-opacity:1"/>
+      <stop offset="100%" style="stop-color:#C9A84C;stop-opacity:0.3"/>
+    </linearGradient>
+  </defs>
+  <text x="400" y="55" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="36" font-style="italic" fill="#B8963E" letter-spacing="4">Wedding Ceremony</text>
+  <line x1="150" y1="75" x2="350" y2="75" stroke="url(#gold)" stroke-width="1"/>
+  <line x1="450" y1="75" x2="650" y2="75" stroke="url(#gold)" stroke-width="1"/>
+  <path d="M370 75 Q380 65 390 75 Q400 85 410 75 Q420 65 430 75" fill="none" stroke="#B8963E" stroke-width="1"/>
+  <path d="M345 75 Q355 60 365 75" fill="none" stroke="#B8963E" stroke-width="0.8" opacity="0.6"/>
+  <path d="M435 75 Q445 60 455 75" fill="none" stroke="#B8963E" stroke-width="0.8" opacity="0.6" transform="scale(-1,1) translate(-800,0)"/>
+  <circle cx="400" cy="75" r="2" fill="#B8963E"/>
+  <text x="400" y="110" text-anchor="middle" font-family="'Malgun Gothic', sans-serif" font-size="14" fill="#8B7332" letter-spacing="8"></text>
+</svg>
