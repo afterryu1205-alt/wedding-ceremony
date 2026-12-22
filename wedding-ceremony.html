@@ -133,24 +133,32 @@ h1{text-align:center;color:#8B7332;margin:15px 0 5px;font-size:22px;}
 <body>
 <div class="container">
   <h1>라테라스웨딩 식순 생성기</h1>
-  <p class="subtitle">이미지 업로드 &rarr; AI 분석 &rarr; 식순 편집 &rarr; PDF 출력</p>
+  <p class="subtitle">식순 편집 &rarr; PDF 출력</p>
 
-  <div class="api-section">
-    <label>Gemini API Key</label>
-    <input type="password" id="apiKey" placeholder="AIza...">
-    <button class="btn-sm" onclick="saveKey()">저장</button>
-    <span class="saved" id="savedMsg">&#10003;</span>
-    <div class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" style="color:#B8963E;">aistudio.google.com/apikey</a>에서 무료 발급</div>
-  </div>
-
-  <div id="uploadSection">
-    <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
-      <div class="icon">&#128203;</div>
-      <div class="text">예식 정보 표 이미지를 드래그하거나 클릭</div>
-      <div class="subtext">PNG, JPG 지원</div>
-      <input type="file" id="fileInput" accept="image/*">
+  <!-- 시작 모드 선택 -->
+  <div id="startSection">
+    <div class="btn-area" style="margin:10px 0 8px;">
+      <button class="btn" onclick="startManual()" style="padding:14px 36px;font-size:15px;">수동 입력으로 시작</button>
     </div>
-    <img class="preview-img" id="previewImg" style="display:none;">
+    <div style="text-align:center;color:#bbb;font-size:11px;margin:8px 0;">&#9472;&#9472;&#9472; 또는 AI 자동 분석 &#9472;&#9472;&#9472;</div>
+    <div id="aiSection" style="margin-top:8px;">
+      <div class="api-section">
+        <label>Gemini API Key</label>
+        <input type="password" id="apiKey" placeholder="AIza... (선택사항)">
+        <button class="btn-sm" onclick="saveKey()">저장</button>
+        <span class="saved" id="savedMsg">&#10003;</span>
+        <div class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" style="color:#B8963E;">aistudio.google.com/apikey</a>에서 무료 발급 (AI 분석 시에만 필요)</div>
+      </div>
+      <div id="uploadSection">
+        <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+          <div class="icon">&#128203;</div>
+          <div class="text">예식 정보 표 이미지를 드래그하거나 클릭</div>
+          <div class="subtext">PNG, JPG 지원 (API Key 필요)</div>
+          <input type="file" id="fileInput" accept="image/*">
+        </div>
+        <img class="preview-img" id="previewImg" style="display:none;">
+      </div>
+    </div>
   </div>
   <div class="loading" id="loadingArea"><div class="spinner"></div><div class="msg">AI가 이미지를 분석 중...</div></div>
   <div class="error-box" id="errorBox"></div>
@@ -301,6 +309,13 @@ var sk = localStorage.getItem('gemini_api_key');
 if(sk){apiKeyInput.value=sk;document.getElementById('savedMsg').style.display='inline';}
 function saveKey(){localStorage.setItem('gemini_api_key',apiKeyInput.value.trim());var s=document.getElementById('savedMsg');s.style.display='inline';setTimeout(function(){s.style.display='none';},2000);}
 
+function startManual(){
+  ceremonyItems=JSON.parse(JSON.stringify(BASE_CEREMONY));
+  renderList();
+  document.getElementById('startSection').style.display='none';
+  document.getElementById('editArea').style.display='block';
+}
+
 var dz=document.getElementById('dropZone'),fi=document.getElementById('fileInput');
 dz.addEventListener('dragenter',function(e){e.preventDefault();dz.classList.add('dragover');});
 dz.addEventListener('dragover',function(e){e.preventDefault();dz.classList.add('dragover');});
@@ -424,6 +439,7 @@ function applyData(data){
 
   renderList();
   document.getElementById('loadingArea').style.display='none';
+  document.getElementById('startSection').style.display='none';
   document.getElementById('editArea').style.display='block';
 }
 
@@ -582,6 +598,7 @@ function backToEdit(){document.getElementById('resultArea').style.display='none'
 function resetAll(){
   document.getElementById('editArea').style.display='none';
   document.getElementById('resultArea').style.display='none';
+  document.getElementById('startSection').style.display='block';
   document.getElementById('uploadSection').style.display='block';
   document.getElementById('previewImg').style.display='none';
   fi.value='';
