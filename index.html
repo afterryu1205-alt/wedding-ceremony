@@ -12,11 +12,6 @@ body{font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:#f5
 h1{text-align:center;color:#8B7332;margin:15px 0 5px;font-size:22px;}
 .subtitle{text-align:center;color:#999;font-size:12px;margin-bottom:20px;}
 
-.api-section{background:#fff;border-radius:10px;padding:12px 16px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,0.07);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.api-section label{font-size:12px;color:#666;font-weight:600;white-space:nowrap;}
-.api-section input{flex:1;min-width:180px;padding:6px 10px;border:1px solid #ddd;border-radius:5px;font-size:12px;font-family:monospace;}
-.api-section .hint{font-size:10px;color:#aaa;width:100%;}
-.api-section .saved{color:#4CAF50;font-size:11px;display:none;}
 .btn-sm{padding:6px 14px;background:#B8963E;color:#fff;border:none;border-radius:5px;font-size:11px;cursor:pointer;}
 .btn-sm:hover{background:#8B7332;}
 
@@ -28,10 +23,6 @@ h1{text-align:center;color:#8B7332;margin:15px 0 5px;font-size:22px;}
 .upload-area input{display:none;}
 .preview-img{max-width:100%;max-height:200px;border-radius:6px;margin:10px auto;border:1px solid #e8e0d0;display:block;}
 
-.loading{display:none;text-align:center;padding:25px;}
-.loading .spinner{width:36px;height:36px;border:3px solid #e8e0d0;border-top:3px solid #B8963E;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px;}
-@keyframes spin{to{transform:rotate(360deg)}}
-.loading .msg{color:#888;font-size:13px;}
 .error-box{display:none;background:#fff3f3;border:1px solid #ffcdd2;border-radius:6px;padding:12px;margin:8px 0;color:#c62828;font-size:12px;}
 
 .edit-area{display:none;}
@@ -133,38 +124,29 @@ h1{text-align:center;color:#8B7332;margin:15px 0 5px;font-size:22px;}
 <body>
 <div class="container">
   <h1>라테라스웨딩 식순 생성기</h1>
-  <p class="subtitle">식순 편집 &rarr; PDF 출력</p>
+  <p class="subtitle">이미지 참고 &rarr; 식순 편집 &rarr; PDF 출력</p>
 
-  <!-- 시작 모드 선택 -->
   <div id="startSection">
-    <div class="btn-area" style="margin:10px 0 8px;">
-      <button class="btn" onclick="startManual()" style="padding:14px 36px;font-size:15px;">수동 입력으로 시작</button>
+    <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+      <div class="icon">&#128203;</div>
+      <div class="text">예식 정보 표 이미지를 드래그하거나 클릭</div>
+      <div class="subtext">PNG, JPG 지원 &mdash; 이미지를 보면서 아래에서 직접 편집</div>
+      <input type="file" id="fileInput" accept="image/*">
     </div>
-    <div style="text-align:center;color:#bbb;font-size:11px;margin:8px 0;">&#9472;&#9472;&#9472; 또는 AI 자동 분석 &#9472;&#9472;&#9472;</div>
-    <div id="aiSection" style="margin-top:8px;">
-      <div class="api-section">
-        <label>Gemini API Key</label>
-        <input type="password" id="apiKey" placeholder="AIza... (선택사항)">
-        <button class="btn-sm" onclick="saveKey()">저장</button>
-        <span class="saved" id="savedMsg">&#10003;</span>
-        <div class="hint"><a href="https://aistudio.google.com/apikey" target="_blank" style="color:#B8963E;">aistudio.google.com/apikey</a>에서 무료 발급 (AI 분석 시에만 필요)</div>
-      </div>
-      <div id="uploadSection">
-        <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
-          <div class="icon">&#128203;</div>
-          <div class="text">예식 정보 표 이미지를 드래그하거나 클릭</div>
-          <div class="subtext">PNG, JPG 지원 (API Key 필요)</div>
-          <input type="file" id="fileInput" accept="image/*">
-        </div>
-        <img class="preview-img" id="previewImg" style="display:none;">
-      </div>
+    <div class="btn-area" style="margin:6px 0;">
+      <button class="btn-sm" onclick="startManual()" style="padding:8px 20px;font-size:12px;">이미지 없이 바로 시작</button>
     </div>
   </div>
-  <div class="loading" id="loadingArea"><div class="spinner"></div><div class="msg">AI가 이미지를 분석 중...</div></div>
   <div class="error-box" id="errorBox"></div>
 
   <!-- 편집 영역 -->
   <div class="edit-area" id="editArea">
+
+    <!-- 참고 이미지 -->
+    <div class="edit-section" id="refImageSection" style="display:none;">
+      <h2>참고 이미지 <button class="btn-sm" onclick="document.getElementById('refImageSection').style.display='none'" style="float:right;background:#888;font-size:10px;padding:3px 10px;">접기</button></h2>
+      <img id="refImage" style="max-width:100%;border-radius:6px;border:1px solid #e8e0d0;">
+    </div>
 
     <!-- 예식 기본 정보 -->
     <div class="edit-section">
@@ -304,11 +286,6 @@ var ENTRY_IDS = ['groom_entry','bride_appear','bride_entry','mother_entry','marc
 
 var ceremonyItems = [];
 
-var apiKeyInput = document.getElementById('apiKey');
-var sk = localStorage.getItem('gemini_api_key');
-if(sk){apiKeyInput.value=sk;document.getElementById('savedMsg').style.display='inline';}
-function saveKey(){localStorage.setItem('gemini_api_key',apiKeyInput.value.trim());var s=document.getElementById('savedMsg');s.style.display='inline';setTimeout(function(){s.style.display='none';},2000);}
-
 function startManual(){
   ceremonyItems=JSON.parse(JSON.stringify(BASE_CEREMONY));
   renderList();
@@ -325,123 +302,18 @@ fi.addEventListener('change',function(e){if(e.target.files.length)handleFile(e.t
 
 function handleFile(file){
   if(!file.type.startsWith('image/')){showError('이미지 파일만 가능합니다.');return;}
-  var key=apiKeyInput.value.trim()||localStorage.getItem('gemini_api_key');
-  if(!key){showError('API Key를 먼저 입력하세요.');return;}
   var r=new FileReader();
-  r.onload=function(ev){document.getElementById('previewImg').src=ev.target.result;document.getElementById('previewImg').style.display='block';analyzeImage(ev.target.result.split(',')[1],key);};
+  r.onload=function(ev){
+    document.getElementById('refImage').src=ev.target.result;
+    document.getElementById('refImageSection').style.display='block';
+    ceremonyItems=JSON.parse(JSON.stringify(BASE_CEREMONY));
+    renderList();
+    document.getElementById('startSection').style.display='none';
+    document.getElementById('editArea').style.display='block';
+  };
   r.readAsDataURL(file);
 }
 function showError(m){var b=document.getElementById('errorBox');b.textContent=m;b.style.display='block';setTimeout(function(){b.style.display='none';},8000);}
-
-function analyzeImage(b64,key){
-  document.getElementById('loadingArea').style.display='block';
-  document.getElementById('errorBox').style.display='none';
-  document.getElementById('uploadSection').style.display='none';
-
-  var prompt='이 이미지는 결혼식 예식 정보 표입니다. JSON으로 추출하세요. JSON만 출력.\n'+
-  '{"date":"YYYY-MM-DD","day":"요일","time":"HH:MM","hall":"라끄블랑/라폰타나",'+
-  '"groom":"신랑이름","groom_order":"장남등","groom_father":"","groom_mother":"",'+
-  '"bride":"신부이름","bride_order":"장녀등","bride_father":"","bride_mother":"",'+
-  '"mc_name":"사회자이름","mc_phone":"전화번호",'+
-  '"officiant":"X/O","quartet":true/false,"bell":true/false,"candle":true/false,'+
-  '"bouquet":true/false,"vow":true/false,"vow_reader":"신랑신부/사회자",'+
-  '"declaration":true/false,"decl_reader":"신부부/사회자/주례","blessing":true/false,'+
-  '"flower_child":true/false,"ring":true/false,'+
-  '"bride_entry_style":"단독/아버지","mid_video":true/false,'+
-  '"song":true/false,"cake":true/false,"speech":"축사정보(없으면빈문자열)",'+
-  '"personal_songs":"개인곡정보","notes":"비고전부(줄바꿈\\n구분)",'+
-  '"cautions":"특이사항/주의사항(줄바꿈\\n구분)"}\n'+
-  'O=true,X=false,유=true,무=false. 빨간글씨도 읽으세요. 혼인-랑부=신랑신부낭독. 성혼-신부부=신부아버지낭독. JSON만.';
-
-  fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+key,{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:'image/png',data:b64}}]}],generationConfig:{temperature:0.1}})
-  }).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error('API 오류('+r.status+'): '+t);});return r.json();})
-  .then(function(res){
-    var txt=res.candidates[0].content.parts[0].text;
-    var m=txt.match(/\{[\s\S]*\}/);
-    if(!m)throw new Error('JSON 파싱 실패');
-    var data=JSON.parse(m[0]);
-    applyData(data);
-  }).catch(function(err){
-    document.getElementById('loadingArea').style.display='none';
-    document.getElementById('uploadSection').style.display='block';
-    showError('분석 실패: '+err.message);
-  });
-}
-
-function applyData(data){
-  document.getElementById('inDate').value=data.date||'';
-  document.getElementById('inDay').value=data.day||'';
-  document.getElementById('inTime').value=data.time||'';
-
-  var hallVal=(data.hall||'').indexOf('폰타나')>=0?'라폰타나':'라끄블랑';
-  var radios=document.querySelectorAll('input[name="hall"]');
-  for(var r=0;r<radios.length;r++){radios[r].checked=radios[r].value===hallVal;}
-
-  document.getElementById('inGroom').value=data.groom||'';
-  document.getElementById('inBride').value=data.bride||'';
-  document.getElementById('inGroomOrder').value=data.groom_order||'';
-  document.getElementById('inBrideOrder').value=data.bride_order||'';
-  document.getElementById('inGroomF').value=data.groom_father||'';
-  document.getElementById('inGroomM').value=data.groom_mother||'';
-  document.getElementById('inBrideF').value=data.bride_father||'';
-  document.getElementById('inBrideM').value=data.bride_mother||'';
-
-  document.getElementById('inMcName').value=data.mc_name||'';
-  document.getElementById('inMcPhone').value=data.mc_phone||'';
-  document.getElementById('inOfficiant').value=data.officiant==='O'?'O':'X';
-
-  var cautions=[];
-  if(data.cautions)cautions.push(data.cautions);
-  document.getElementById('inCautions').value=cautions.join('\n');
-
-  var notes=[];
-  if(data.personal_songs)notes.push('♪ '+data.personal_songs);
-  if(data.notes)notes.push(data.notes);
-  document.getElementById('inNotes').value=notes.join('\n');
-
-  ceremonyItems=JSON.parse(JSON.stringify(BASE_CEREMONY));
-
-  for(var i=0;i<ceremonyItems.length;i++){
-    var it=ceremonyItems[i];
-    switch(it.id){
-      case 'quartet': it.on=!!data.quartet; if(data.quartet)it.music='4중주'; break;
-      case 'bell': it.on=!!data.bell; break;
-      case 'mother_entry': it.on=!data.bell; break;
-      case 'candle': it.on=!data.bell; break;
-      case 'bride_appear':
-        if(data.bride_entry_style==='아버지')it.desc='(신부 아버지 문 앞 대기) 신부 등장';
-        break;
-      case 'bride_entry':
-        var bd='신부 입장';
-        if(data.bouquet)bd+=' (부케 전달)';
-        it.desc=bd; break;
-      case 'vow':
-        it.on=!!data.vow;
-        if(data.vow)it.desc=data.vow_reader==='신랑신부'?'신랑 신부':'사회자';
-        break;
-      case 'flower_child': it.on=!!data.flower_child; break;
-      case 'ring': it.on=!!data.ring; break;
-      case 'declaration':
-        it.on=!!data.declaration;
-        if(data.declaration){
-          if(data.decl_reader==='신부부')it.desc='신부 아버지';
-          else if(data.decl_reader==='주례')it.desc='주례';
-          else it.desc='사회자';
-        } break;
-      case 'blessing': it.on=!!data.blessing; break;
-      case 'video': it.on=!!data.mid_video; break;
-      case 'speech': it.on=!!(data.speech&&data.speech!==''); if(data.speech)it.desc=data.speech; break;
-      case 'song': it.on=!!data.song; break;
-    }
-  }
-
-  renderList();
-  document.getElementById('loadingArea').style.display='none';
-  document.getElementById('startSection').style.display='none';
-  document.getElementById('editArea').style.display='block';
-}
 
 function renderList(){
   var ul=document.getElementById('ceremonyList');
@@ -599,8 +471,7 @@ function resetAll(){
   document.getElementById('editArea').style.display='none';
   document.getElementById('resultArea').style.display='none';
   document.getElementById('startSection').style.display='block';
-  document.getElementById('uploadSection').style.display='block';
-  document.getElementById('previewImg').style.display='none';
+  document.getElementById('refImageSection').style.display='none';
   fi.value='';
 }
 function downloadPDF(){
